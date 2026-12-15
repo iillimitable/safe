@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
 
@@ -8,17 +8,59 @@ const Login = () => {
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
-    const { login } = useContext(AuthContext);
+    const [unverifiedEmail, setUnverifiedEmail] = useState('');
+    const [submitting, setSubmitting] = useState(false);
+    const [redirectingToOtp, setRedirectingToOtp] = useState(false);
+    const { login, resendOtp } = useContext(AuthContext);
     const navigate = useNavigate();
+    const location = useLocation();
+    const successMessage = location.state?.successMessage || '';
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setError('');
+        setUnverifiedEmail('');
+
+        const normalizedEmail = email.trim().toLowerCase();
+        if (!normalizedEmail || !password) {
+            return setError('Please enter your email and password');
+        }
+
+        setSubmitting(true);
         try {
-            await login(email, password);
+            await login(normalizedEmail, password);
             navigate('/welcome');
         } catch (err) {
-            setError(err.response?.data?.message || 'Login failed');
+            const data = err.response?.data;
+            setError(data?.message || 'Login failed');
+            if (data?.requiresVerification) {
+                setUnverifiedEmail(data.email || normalizedEmail);
+            }
+        } finally {
+            setSubmitting(false);
         }
+    };
+
+    const handleVerifyNow = async () => {
+        if (!unverifiedEmail) return;
+        setRedirectingToOtp(true);
+        let infoMessage = 'Enter the 6-digit OTP sent to your email.';
+        try {
+            const res = await resendOtp(unverifiedEmail, 'verification');
+            infoMessage = res.message || infoMessage;
+        } catch (err) {
+            // If within 60s cooldown, still take user to the OTP page
+            if (err.response?.status !== 429) {
+                setError(err.response?.data?.message || 'Unable to send OTP right now.');
+                setRedirectingToOtp(false);
+                return;
+            }
+            infoMessage = err.response?.data?.message || infoMessage;
+        }
+        sessionStorage.setItem('pendingOtp', JSON.stringify({ email: unverifiedEmail, mode: 'register' }));
+        navigate('/verify-otp', {
+            state: { email: unverifiedEmail, mode: 'register', infoMessage },
+        });
     };
 
     return (
@@ -28,9 +70,25 @@ const Login = () => {
                 <p className="text-text-dim text-sm">Login to your Safe Map account</p>
             </div>
 
+            {successMessage && !error && (
+                <div className="bg-accent-safe/10 border border-accent-safe text-accent-safe px-4 py-2.5 rounded-lg mb-6 text-center text-sm font-medium">
+                    {successMessage}
+                </div>
+            )}
+
             {error && (
-                <div className="bg-accent-danger/10 border border-accent-danger text-accent-danger px-4 py-2 rounded-lg mb-6 text-center text-sm">
-                    {error}
+                <div className="bg-accent-danger/10 border border-accent-danger text-accent-danger px-4 py-3 rounded-lg mb-6 text-center text-sm space-y-2">
+                    <p>{error}</p>
+                    {unverifiedEmail && (
+                        <button
+                            type="button"
+                            onClick={handleVerifyNow}
+                            disabled={redirectingToOtp}
+                            className="inline-block text-xs font-bold underline hover:opacity-80 disabled:opacity-50"
+                        >
+                            {redirectingToOtp ? 'Sending OTP...' : 'Verify Email Now'}
+                        </button>
+                    )}
                 </div>
             )}
 
@@ -51,7 +109,15 @@ const Login = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-text-main ml-1">Password</label>
+                    <div className="flex items-center justify-between ml-1">
+                        <label className="text-sm font-medium text-text-main">Password</label>
+                        <Link
+                            to="/forgot-password"
+                            className="text-xs font-medium text-primary hover:text-primary-dark transition-colors"
+                        >
+                            Forgot Password?
+                        </Link>
+                    </div>
                     <div className="relative group">
                         <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-dim group-focus-within:text-primary transition-colors" />
                         <input
@@ -65,15 +131,19 @@ const Login = () => {
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-4 top-1/2 -translate-y-1/2 text-text-dim hover:text-white transition-colors"
+                            className="absolute right-4 top-1/2 -translate-y-1/2 text-text-dim hover:text-bg-navy transition-colors"
                         >
                             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                     </div>
                 </div>
 
-                <button type="submit" className="btn-primary w-full mt-4">
-                    Login
+                <button
+                    type="submit"
+                    disabled={submitting}
+                    className="btn-primary w-full mt-4 disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                    <span className="relative z-10">{submitting ? 'Logging in...' : 'Login'}</span>
                 </button>
             </form>
 

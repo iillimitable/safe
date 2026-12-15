@@ -14,28 +14,52 @@ const Register = () => {
     });
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
+    const [submitting, setSubmitting] = useState(false);
     const { register } = useContext(AuthContext);
     const navigate = useNavigate();
 
-    const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+    const handleChange = (e) => {
+        if (error) setError('');
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (formData.name.length < 3) return setError('Name must be at least 3 characters');
+        setError('');
+
+        const trimmedName = formData.name.trim();
+        const normalizedEmail = formData.email.trim().toLowerCase();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (trimmedName.length < 3) return setError('Name must be at least 3 characters');
+        if (!emailRegex.test(normalizedEmail)) return setError('Please enter a valid email address');
+        if (Number(formData.age) < 18 || Number(formData.age) > 100) return setError('Age must be between 18 and 100');
         if (formData.password.length < 6) return setError('Password must be at least 6 characters');
         if (formData.password !== formData.confirmPassword) return setError('Passwords do not match');
 
+        setSubmitting(true);
         try {
-            await register({
-                name: formData.name,
-                email: formData.email,
-                age: formData.age,
+            const res = await register({
+                name: trimmedName,
+                email: normalizedEmail,
+                age: Number(formData.age),
                 gender: formData.gender,
-                password: formData.password
+                password: formData.password,
+                confirmPassword: formData.confirmPassword,
             });
-            navigate('/welcome');
+            const targetEmail = res.email || normalizedEmail;
+            sessionStorage.setItem('pendingOtp', JSON.stringify({ email: targetEmail, mode: 'register' }));
+            navigate('/verify-otp', {
+                state: {
+                    email: targetEmail,
+                    mode: 'register',
+                    infoMessage: res.message || 'Please enter the 6-digit OTP sent to your email.',
+                },
+            });
         } catch (err) {
             setError(err.response?.data?.message || 'Registration failed');
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -159,8 +183,12 @@ const Register = () => {
                     </div>
                 </div>
 
-                <button type="submit" className="btn-primary w-full mt-4">
-                    Register
+                <button
+                    type="submit"
+                    disabled={submitting}
+                    className="btn-primary w-full mt-4 disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                    <span className="relative z-10">{submitting ? 'Sending OTP...' : 'Register'}</span>
                 </button>
             </form>
 

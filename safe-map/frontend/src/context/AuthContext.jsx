@@ -37,8 +37,36 @@ export const AuthProvider = ({ children }) => {
 
     const register = async (userData) => {
         const res = await axios.post('/api/auth/register', userData);
-        localStorage.setItem('token', res.data.token);
-        setToken(res.data.token);
+        return res.data;
+    };
+
+    const verifyEmailOtp = async (email, otp) => {
+        const res = await axios.post('/api/auth/verify-email', { email, otp });
+        return res.data;
+    };
+
+    const resendOtp = async (email, purpose = 'verification') => {
+        const res = await axios.post('/api/auth/resend-otp', { email, purpose });
+        return res.data;
+    };
+
+    const forgotPassword = async (email) => {
+        const res = await axios.post('/api/auth/forgot-password', { email });
+        return res.data;
+    };
+
+    const verifyResetOtp = async (email, otp) => {
+        const res = await axios.post('/api/auth/verify-reset-otp', { email, otp });
+        return res.data;
+    };
+
+    const resetPassword = async (email, resetToken, newPassword, confirmPassword) => {
+        const res = await axios.post('/api/auth/reset-password', {
+            email,
+            resetToken,
+            newPassword,
+            confirmPassword,
+        });
         return res.data;
     };
 
@@ -49,7 +77,21 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>
+        <AuthContext.Provider
+            value={{
+                user,
+                token,
+                loading,
+                login,
+                register,
+                verifyEmailOtp,
+                resendOtp,
+                forgotPassword,
+                verifyResetOtp,
+                resetPassword,
+                logout,
+            }}
+        >
             {children}
         </AuthContext.Provider>
     );
