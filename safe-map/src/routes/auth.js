@@ -5,7 +5,7 @@ const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const User = require('../models/User');
 const auth = require('../middleware/auth');
-const { isEmailConfigured, sendOtpEmail } = require('../utils/email');
+const { isEmailConfigured, getMissingSmtpVars, sendOtpEmail } = require('../utils/email');
 const {
     OTP_EXPIRY_MS,
     MAX_OTP_ATTEMPTS,
@@ -195,6 +195,7 @@ router.post('/register', otpGenerateLimiter, async (req, res) => {
         return res.status(400).json({ message: 'Passwords do not match' });
     }
     if (!isEmailConfigured()) {
+        console.error('Email service not configured. Missing:', getMissingSmtpVars().join(', '));
         return res.status(500).json({ message: 'Email service is not configured. Please contact support.' });
     }
 
@@ -246,7 +247,11 @@ router.post('/register', otpGenerateLimiter, async (req, res) => {
                 purpose: 'verification',
             });
         } catch (emailErr) {
-            console.error('Error sending registration OTP email:', emailErr.message);
+            console.error('Error sending registration OTP email:', {
+                code: emailErr.code,
+                responseCode: emailErr.responseCode,
+                message: emailErr.message,
+            });
             if (isNewUser) {
                 await User.findByIdAndDelete(user._id);
             } else {
@@ -320,6 +325,7 @@ router.post('/resend-otp', otpGenerateLimiter, async (req, res) => {
         return res.status(400).json({ message: 'Please provide a valid email address' });
     }
     if (!isEmailConfigured()) {
+        console.error('Email service not configured. Missing:', getMissingSmtpVars().join(', '));
         return res.status(500).json({ message: 'Email service is not configured. Please contact support.' });
     }
 
@@ -359,7 +365,11 @@ router.post('/resend-otp', otpGenerateLimiter, async (req, res) => {
                 purpose: 'verification',
             });
         } catch (emailErr) {
-            console.error('Error resending verification OTP:', emailErr.message);
+            console.error('Error resending verification OTP:', {
+                code: emailErr.code,
+                responseCode: emailErr.responseCode,
+                message: emailErr.message,
+            });
             clearOtpFields(user, 'email', true);
             await user.save();
             return res.status(500).json({ message: 'Failed to send OTP email. Please try again.' });
@@ -421,6 +431,7 @@ router.post('/forgot-password', otpGenerateLimiter, async (req, res) => {
         return res.status(400).json({ message: 'Please provide a valid email address' });
     }
     if (!isEmailConfigured()) {
+        console.error('Email service not configured. Missing:', getMissingSmtpVars().join(', '));
         return res.status(500).json({ message: 'Email service is not configured. Please contact support.' });
     }
 

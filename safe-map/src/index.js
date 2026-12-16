@@ -28,7 +28,9 @@ async function connectDB() {
         if (!process.env.MONGODB_URI) {
             throw new Error('MONGODB_URI environment variable is not defined');
         }
-        global._mongoosePromise = mongoose.connect(process.env.MONGODB_URI)
+        global._mongoosePromise = mongoose.connect(process.env.MONGODB_URI, {
+            serverSelectionTimeoutMS: 8000,
+        })
             .then((conn) => {
                 console.log('MongoDB connected');
                 return conn;
