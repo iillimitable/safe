@@ -1,10 +1,12 @@
 import React, { useState, useContext } from 'react';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 import { Star, Send, CheckCircle, MessageSquare, ShieldAlert, Lightbulb, Bug, User, Mail } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 
 const Feedback = () => {
     const { user } = useContext(AuthContext);
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({
         rating: 0,
         category: '',
@@ -64,20 +66,21 @@ const Feedback = () => {
 
     if (submitted) {
         return (
-            <div className="max-w-2xl mx-auto py-20 px-4 text-center">
-                <div className="glass p-12 flex flex-col items-center gap-6 animate-in fade-in zoom-in duration-500">
-                    <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4">
-                        <CheckCircle size={48} />
+            <div className="max-w-2xl mx-auto py-10 sm:py-16 text-center">
+                <div className="glass p-6 sm:p-12 flex flex-col items-center gap-5 animate-in fade-in zoom-in duration-500">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center">
+                        <CheckCircle size={40} />
                     </div>
-                    <h1 className="text-3xl font-bold text-bg-navy">Thank You!</h1>
-                    <p className="text-text-dim text-lg max-w-md">
+                    <h1 className="text-2xl sm:text-3xl font-bold text-bg-navy">Thank You!</h1>
+                    <p className="text-text-dim text-sm sm:text-lg max-w-md">
                         Your feedback has been received. We appreciate your contribution to making Safe Map better for everyone.
                     </p>
-                    <button 
-                        onClick={() => window.location.href = '/'}
-                        className="btn-primary mt-4"
+                    <button
+                        type="button"
+                        onClick={() => navigate('/')}
+                        className="btn-primary mt-2 min-h-[48px] px-8"
                     >
-                        Back to Home
+                        <span>Back to Home</span>
                     </button>
                 </div>
             </div>
@@ -85,32 +88,39 @@ const Feedback = () => {
     }
 
     return (
-        <div className="max-w-2xl mx-auto py-10 px-4">
-            <div className="glass p-8 md:p-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <div className="mb-10 text-center">
-                    <h1 className="text-3xl font-bold text-bg-navy mb-2">Share Your Feedback</h1>
-                    <p className="text-text-dim">Help us improve your safety experience.</p>
+        <div className="max-w-2xl mx-auto py-3 sm:py-8">
+            <div className="glass p-5 sm:p-8 md:p-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div className="mb-7 sm:mb-10 text-center">
+                    <h1 className="text-2xl sm:text-3xl font-bold text-bg-navy mb-1.5">Share Your Feedback</h1>
+                    <p className="text-sm text-text-dim">Help us improve your safety experience.</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-8">
+                <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
                     {/* Rating */}
-                    <div className="flex flex-col items-center gap-4">
-                        <label className="text-lg font-semibold text-text-main">How would you rate your experience?</label>
-                        <div className="flex gap-2">
+                    <div className="flex flex-col items-center gap-3">
+                        <label className="text-base sm:text-lg font-semibold text-text-main text-center">
+                            How would you rate your experience?
+                        </label>
+                        <div className="flex gap-1 sm:gap-2">
                             {[1, 2, 3, 4, 5].map((star) => (
                                 <button
                                     key={star}
                                     type="button"
-                                    className={`p-2 transition-all duration-200 transform hover:scale-125 ${
-                                        (hoverRating || formData.rating) >= star 
-                                            ? 'text-yellow-400 fill-yellow-400' 
+                                    aria-label={`Rate ${star} out of 5`}
+                                    className={`w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-xl transition-transform active:scale-95 ${
+                                        (hoverRating || formData.rating) >= star
+                                            ? 'text-yellow-400'
                                             : 'text-gray-300'
                                     }`}
                                     onMouseEnter={() => setHoverRating(star)}
                                     onMouseLeave={() => setHoverRating(0)}
                                     onClick={() => handleRatingClick(star)}
                                 >
-                                    <Star size={40} strokeWidth={1.5} />
+                                    <Star
+                                        size={32}
+                                        strokeWidth={1.5}
+                                        fill={(hoverRating || formData.rating) >= star ? 'currentColor' : 'none'}
+                                    />
                                 </button>
                             ))}
                         </div>
@@ -122,18 +132,18 @@ const Feedback = () => {
                     </div>
 
                     {/* Category */}
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                         <label className="text-sm font-semibold text-text-main ml-1">Category</label>
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                             {categories.map((cat) => (
                                 <button
                                     key={cat.id}
                                     type="button"
-                                    onClick={() => setFormData(prev => ({ ...prev, category: cat.id }))}
-                                    className={`flex items-center gap-3 p-4 rounded-xl border transition-all ${
+                                    onClick={() => setFormData((prev) => ({ ...prev, category: cat.id }))}
+                                    className={`flex items-center gap-3 p-3.5 min-h-[48px] rounded-xl border transition-all ${
                                         formData.category === cat.id
                                             ? 'bg-primary border-primary text-white shadow-lg'
-                                            : 'bg-white/40 border-glass text-text-dim hover:border-primary/50'
+                                            : 'bg-white/60 border-glass text-text-dim hover:border-primary/50'
                                     }`}
                                 >
                                     {cat.icon}

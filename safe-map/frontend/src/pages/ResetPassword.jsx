@@ -92,13 +92,13 @@ const ResetPassword = () => {
     }
 
     return (
-        <div className="max-w-md mx-auto mt-10 md:mt-20 p-6 md:p-8 glass px-4 md:px-8">
-            <div className="text-center mb-8 space-y-3">
+        <div className="max-w-md mx-auto mt-4 sm:mt-10 md:mt-16 p-5 sm:p-8 glass">
+            <div className="text-center mb-6 sm:mb-8 space-y-2.5">
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
                     <Lock size={28} className="text-primary" />
                 </div>
-                <h2 className="text-3xl font-bold text-black">Create New Password</h2>
-                <p className="text-text-dim text-sm">
+                <h2 className="text-2xl sm:text-3xl font-bold text-black">Create New Password</h2>
+                <p className="text-text-dim text-sm break-all">
                     Set a strong new password for <span className="font-semibold text-bg-navy">{email}</span>
                 </p>
             </div>

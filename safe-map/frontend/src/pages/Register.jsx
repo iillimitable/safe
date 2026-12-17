@@ -64,9 +64,9 @@ const Register = () => {
     };
 
     return (
-        <div className="max-w-md mx-auto mt-6 md:mt-10 p-6 md:p-8 glass px-4 md:px-8">
-            <div className="text-center mb-8">
-                <h2 className="text-3xl font-bold text-black mb-2">Register yourself</h2>
+        <div className="max-w-md mx-auto mt-3 sm:mt-8 p-5 sm:p-8 glass">
+            <div className="text-center mb-6 sm:mb-8">
+                <h2 className="text-2xl sm:text-3xl font-bold text-black mb-1.5">Register yourself</h2>
                 <p className="text-text-dim text-sm">Create an account to start reporting</p>
             </div>
 
@@ -167,6 +167,7 @@ const Register = () => {
                         <input
                             type={showPassword ? 'text' : 'password'}
                             name="confirmPassword"
+                            autoComplete="new-password"
                             placeholder="••••••••"
                             className="input-field pl-12 pr-12"
                             value={formData.confirmPassword}
@@ -176,7 +177,8 @@ const Register = () => {
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-4 top-1/2 -translate-y-1/2 text-text-dim hover:text-white transition-colors"
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center text-text-dim hover:text-bg-navy transition-colors rounded-lg"
                         >
                             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>

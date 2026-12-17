@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
@@ -56,6 +56,7 @@ const PostIncident = () => {
     const [mapCenter, setMapCenter] = useState([20.5937, 78.9629]);
     const [mapZoom, setMapZoom] = useState(5);
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -119,8 +120,9 @@ const PostIncident = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setError('');
         if (!formData.location) {
-            alert('Please select the incident location on the map.');
+            setError('Please select the incident location on the map.');
             return;
         }
         setLoading(true);
@@ -129,28 +131,41 @@ const PostIncident = () => {
             navigate('/incidents');
         } catch (err) {
             console.error('Error reporting incident', err);
-            alert('Failed to report incident. Please try again.');
+            setError(err.response?.data?.message || 'Failed to report incident. Please try again.');
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-700">
-            <div className="flex items-center gap-4">
-                <button onClick={() => navigate(-1)} className="p-2.5 rounded-xl border border-glass hover:bg-white/10 transition-all">
+        <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-700">
+            <div className="flex items-center gap-3 sm:gap-4">
+                <button
+                    type="button"
+                    onClick={() => navigate(-1)}
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-glass bg-white/60 hover:bg-white transition-all shrink-0"
+                    aria-label="Go back"
+                >
                     <ChevronLeft size={20} />
                 </button>
                 <div>
-                    <h1 className="text-3xl font-black text-black tracking-tight flex items-center gap-3">
-                        <AlertTriangle className="text-red-500" /> Report an Incident
+                    <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight flex items-center gap-2.5">
+                        <AlertTriangle className="text-red-500 shrink-0" /> Report an Incident
                     </h1>
-                    <p className="text-text-dim font-medium mt-1">Provide accurate details to help keep others safe</p>
+                    <p className="text-xs sm:text-sm text-text-dim font-medium mt-0.5">
+                        Provide accurate details to help keep others safe
+                    </p>
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div className="space-y-6 glass p-6 md:p-8">
+            {error && (
+                <div className="glass p-3.5 bg-accent-danger/10 border border-accent-danger text-accent-danger text-sm text-center font-medium">
+                    {error}
+                </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+                <div className="space-y-5 glass p-4 sm:p-6 md:p-8 order-2 lg:order-1">
                     {/* Location Dropdowns */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
@@ -250,25 +265,27 @@ const PostIncident = () => {
                     {!formData.location && <p className="text-[10px] text-red-500 text-center font-bold uppercase tracking-widest mt-2">Please click on the map to mark location</p>}
                 </div>
 
-                <div className="space-y-4">
-                    <div className="flex items-center justify-between px-2">
-                        <h3 className="text-sm font-black text-black uppercase tracking-[0.2em]">Select Exact Location</h3>
+                <div className="space-y-3 order-1 lg:order-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                        <h3 className="text-xs sm:text-sm font-black text-black uppercase tracking-[0.15em]">
+                            Select Exact Location
+                        </h3>
                         <div className="flex items-center gap-2">
-                            <button 
+                            <button
                                 type="button"
                                 onClick={handleUseMyLocation}
                                 disabled={loading}
-                                className="flex items-center gap-1.5 text-[10px] font-bold text-white bg-primary px-3 py-1.5 rounded-full uppercase shadow-lg shadow-primary/20 hover:scale-105 transition-transform disabled:opacity-50"
+                                className="flex items-center gap-1.5 text-xs font-bold text-white bg-primary px-3.5 min-h-[40px] rounded-full shadow-lg shadow-primary/20 active:scale-95 transition-transform disabled:opacity-50"
                             >
-                                <MapPin size={12} /> {loading ? 'Locating...' : 'Use My Location'}
+                                <MapPin size={13} /> {loading ? 'Locating...' : 'Use My Location'}
                             </button>
-                            <div className="flex items-center gap-1.5 text-[10px] font-bold text-primary bg-primary/10 px-3 py-1.5 rounded-full uppercase">
-                                <MapPin size={12} /> Click on map
+                            <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold text-primary bg-primary/10 px-3 py-1.5 rounded-full uppercase">
+                                <MapPin size={12} /> Tap map
                             </div>
                         </div>
                     </div>
-                    <div className="h-[350px] md:h-[500px] lg:h-full min-h-[350px] rounded-3xl overflow-hidden glass border-4 border-white/50 relative shadow-2xl">
-                        <MapContainer center={mapCenter} zoom={mapZoom} style={{ height: '100%', width: '100%', minHeight: '350px' }}>
+                    <div className="h-[280px] sm:h-[360px] lg:h-[520px] rounded-3xl overflow-hidden glass border-2 sm:border-4 border-white/60 relative shadow-xl z-0">
+                        <MapContainer center={mapCenter} zoom={mapZoom} style={{ height: '100%', width: '100%' }}>
                             <ChangeView center={mapCenter} zoom={mapZoom} />
                             <TileLayer
                                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

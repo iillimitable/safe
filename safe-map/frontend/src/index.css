@@ -5,11 +5,12 @@
 
   --color-primary: #f63049;
   --color-primary-dark: #d02752;
+  --color-primary-hover: #d02752;
   --color-primary-burgundy: #8a244b;
   --color-bg-cream: #ffead3;
   --color-bg-navy: #111f35;
 
-  --color-bg-card: rgba(255, 255, 255, 0.6);
+  --color-bg-card: rgba(255, 255, 255, 0.72);
   --color-text-main: #111f35;
   --color-text-dim: #475569;
 
@@ -17,14 +18,28 @@
   --color-accent-warning: #d97706;
   --color-accent-danger: #f63049;
 
-  --border-glass: rgba(17, 31, 53, 0.1);
-  --background-glass: rgba(17, 31, 53, 0.05);
+  --border-glass: rgba(17, 31, 53, 0.12);
+  --background-glass: rgba(255, 255, 255, 0.55);
 }
 
 @layer base {
+  html,
   body {
-    @apply font-inter bg-bg-cream text-text-main min-h-screen;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply font-inter bg-bg-cream text-text-main min-h-screen antialiased;
     background: radial-gradient(circle at top right, #fff5eb, #ffead3);
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
   }
 }
 
@@ -33,28 +48,118 @@
     @apply backdrop-blur-xl border rounded-2xl;
     background-color: var(--color-bg-card);
     border-color: var(--border-glass);
-    box-shadow: 0 10px 15px -3px rgba(17, 31, 53, 0.05), 0 4px 6px -2px rgba(17, 31, 53, 0.02);
+    box-shadow: 0 10px 25px -5px rgba(17, 31, 53, 0.06), 0 4px 10px -4px rgba(17, 31, 53, 0.04);
+  }
+
+  .border-glass {
+    border-color: var(--border-glass);
+  }
+
+  .bg-background-glass {
+    background-color: var(--background-glass);
   }
 
   .btn-primary {
-    @apply text-white px-6 py-3 rounded-lg font-semibold transition-all hover:-translate-y-0.5 shadow-lg relative overflow-hidden;
+    @apply text-white px-5 py-3 min-h-[44px] rounded-xl font-semibold transition-all active:scale-[0.99] shadow-lg relative overflow-hidden inline-flex items-center justify-center gap-2;
     background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  }
+
+  .btn-primary > * {
+    @apply relative z-10;
   }
 
   .btn-primary::after {
     content: '';
-    @apply absolute inset-0 opacity-0 transition-opacity duration-300;
+    @apply absolute inset-0 opacity-0 transition-opacity duration-300 pointer-events-none;
     background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary-burgundy));
   }
 
-  .btn-primary:hover::after {
-    @apply opacity-100;
+  @media (hover: hover) {
+    .btn-primary:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:hover::after {
+      @apply opacity-100;
+    }
   }
 
   .input-field {
-    @apply border px-4 py-3 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all;
+    @apply border px-4 py-3 min-h-[44px] rounded-xl w-full text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all;
     background-color: var(--background-glass);
     border-color: var(--border-glass);
     color: var(--color-text-main);
+  }
+}
+
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(17, 31, 53, 0.18);
+  border-radius: 9999px;
+}
+
+@keyframes devFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes devFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes devGradientShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-dev-float {
+  animation: devFloat 5s ease-in-out infinite;
+}
+
+.animate-dev-fade-up {
+  animation: devFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dev-gradient {
+  background-size: 200% 200%;
+  animation: devGradientShift 6s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-dev-float,
+  .animate-dev-fade-up,
+  .animate-dev-gradient {
+    animation: none;
   }
 }

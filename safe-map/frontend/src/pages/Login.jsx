@@ -64,9 +64,9 @@ const Login = () => {
     };
 
     return (
-        <div className="max-w-md mx-auto mt-10 md:mt-20 p-6 md:p-8 glass px-4 md:px-8">
-            <div className="text-center mb-8">
-                <h2 className="text-3xl font-bold text-black mb-2">Login</h2>
+        <div className="max-w-md mx-auto mt-4 sm:mt-10 md:mt-16 p-5 sm:p-8 glass">
+            <div className="text-center mb-6 sm:mb-8">
+                <h2 className="text-2xl sm:text-3xl font-bold text-black mb-1.5">Login</h2>
                 <p className="text-text-dim text-sm">Login to your Safe Map account</p>
             </div>
 
@@ -92,15 +92,17 @@ const Login = () => {
                 </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-1.5">
                     <label className="text-sm font-medium text-text-main ml-1">Email Address</label>
                     <div className="relative group">
-                        <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-dim group-focus-within:text-primary transition-colors" />
+                        <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-dim group-focus-within:text-primary transition-colors pointer-events-none" />
                         <input
                             type="email"
+                            inputMode="email"
+                            autoComplete="email"
                             placeholder="your@email.com"
-                            className="input-field pl-12"
+                            className="input-field pl-11"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
@@ -113,17 +115,18 @@ const Login = () => {
                         <label className="text-sm font-medium text-text-main">Password</label>
                         <Link
                             to="/forgot-password"
-                            className="text-xs font-medium text-primary hover:text-primary-dark transition-colors"
+                            className="text-xs font-medium text-primary hover:text-primary-dark py-1 transition-colors"
                         >
                             Forgot Password?
                         </Link>
                     </div>
                     <div className="relative group">
-                        <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-dim group-focus-within:text-primary transition-colors" />
+                        <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-dim group-focus-within:text-primary transition-colors pointer-events-none" />
                         <input
                             type={showPassword ? 'text' : 'password'}
+                            autoComplete="current-password"
                             placeholder="••••••••"
-                            className="input-field pl-12 pr-12"
+                            className="input-field pl-11 pr-12"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
@@ -131,7 +134,8 @@ const Login = () => {
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-4 top-1/2 -translate-y-1/2 text-text-dim hover:text-bg-navy transition-colors"
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center text-text-dim hover:text-bg-navy transition-colors rounded-lg"
                         >
                             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
@@ -141,9 +145,9 @@ const Login = () => {
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="btn-primary w-full mt-4 disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="btn-primary w-full min-h-[48px] mt-2 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                    <span className="relative z-10">{submitting ? 'Logging in...' : 'Login'}</span>
+                    <span>{submitting ? 'Logging in...' : 'Login'}</span>
                 </button>
             </form>
 

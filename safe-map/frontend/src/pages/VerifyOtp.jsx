@@ -207,12 +207,12 @@ const VerifyOtp = () => {
     }
 
     return (
-        <div className="max-w-md mx-auto mt-10 md:mt-20 p-6 md:p-8 glass px-4 md:px-8">
-            <div className="text-center mb-8 space-y-3">
+        <div className="max-w-md mx-auto mt-4 sm:mt-10 md:mt-16 p-5 sm:p-8 glass">
+            <div className="text-center mb-6 sm:mb-8 space-y-2.5">
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
                     <ShieldCheck size={28} className="text-primary" />
                 </div>
-                <h2 className="text-3xl font-bold text-black">
+                <h2 className="text-2xl sm:text-3xl font-bold text-black">
                     {mode === 'reset' ? 'Verify Reset OTP' : 'Verify Your Email'}
                 </h2>
                 <p className="text-text-dim text-sm">
@@ -238,7 +238,7 @@ const VerifyOtp = () => {
             )}
 
             <form onSubmit={handleVerify} className="space-y-6">
-                <div className="flex justify-center gap-2 sm:gap-3" onPaste={handlePaste}>
+                <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5 max-w-[320px] mx-auto" onPaste={handlePaste}>
                     {digits.map((digit, index) => (
                         <input
                             key={index}
@@ -247,12 +247,14 @@ const VerifyOtp = () => {
                             }}
                             type="text"
                             inputMode="numeric"
+                            pattern="\d*"
+                            autoComplete={index === 0 ? 'one-time-code' : 'off'}
                             maxLength={1}
                             aria-label={`OTP digit ${index + 1}`}
                             value={digit}
                             onChange={(e) => handleDigitChange(index, e.target.value)}
                             onKeyDown={(e) => handleKeyDown(index, e)}
-                            className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold rounded-xl border border-glass bg-white/70 text-bg-navy focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
+                            className="w-full aspect-square min-h-[44px] max-h-[54px] text-center text-lg sm:text-xl font-bold rounded-xl border border-glass bg-white/80 text-bg-navy focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                         />
                     ))}
                 </div>
@@ -260,9 +262,9 @@ const VerifyOtp = () => {
                 <button
                     type="submit"
                     disabled={verifying}
-                    className="btn-primary w-full disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="btn-primary w-full min-h-[48px] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                    <span className="relative z-10">{verifying ? 'Verifying...' : 'Verify OTP'}</span>
+                    <span>{verifying ? 'Verifying...' : 'Verify OTP'}</span>
                 </button>
             </form>
 
