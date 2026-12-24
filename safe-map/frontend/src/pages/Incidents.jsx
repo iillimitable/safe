@@ -1,8 +1,21 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useContext } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { MapPin, Filter, AlertTriangle, Plus, Calendar, Clock, Info, Search, X } from 'lucide-react';
+import {
+    MapPin,
+    Filter,
+    AlertTriangle,
+    Plus,
+    Calendar,
+    Clock,
+    Info,
+    Search,
+    X,
+    ThumbsUp,
+    ThumbsDown,
+} from 'lucide-react';
+import { AuthContext } from '../context/AuthContext';
 import { indiaData, cityCoordinates } from '../utils/indiaData';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -33,7 +46,84 @@ function ChangeView({ center, zoom }) {
     return null;
 }
 
+const applyOptimisticVote = (incident, voteType) => {
+    const currentVote = incident.userVote || null;
+    let supportCount = incident.supportCount || 0;
+    let disputeCount = incident.disputeCount || 0;
+    let nextVote = voteType;
+
+    if (currentVote === voteType) {
+        nextVote = null;
+        if (voteType === 'support') supportCount = Math.max(0, supportCount - 1);
+        else disputeCount = Math.max(0, disputeCount - 1);
+    } else if (voteType === 'support') {
+        supportCount += 1;
+        if (currentVote === 'dispute') disputeCount = Math.max(0, disputeCount - 1);
+    } else {
+        disputeCount += 1;
+        if (currentVote === 'support') supportCount = Math.max(0, supportCount - 1);
+    }
+
+    return {
+        ...incident,
+        supportCount,
+        disputeCount,
+        userVote: nextVote,
+    };
+};
+
+const VoteButtons = ({ incident, onVote, disabled, compact = false }) => {
+    const isSupported = incident.userVote === 'support';
+    const isDisputed = incident.userVote === 'dispute';
+    const sizeClass = compact ? 'px-2.5 py-1.5 text-xs min-h-[34px]' : 'px-3.5 py-2 text-xs sm:text-sm min-h-[42px]';
+    const iconSize = compact ? 13 : 15;
+
+    return (
+        <div
+            className="flex items-center gap-2 flex-wrap"
+            onClick={(e) => e.stopPropagation()}
+        >
+            <button
+                type="button"
+                disabled={disabled}
+                onClick={() => onVote(incident._id, 'support')}
+                aria-pressed={isSupported}
+                className={`inline-flex items-center gap-1.5 rounded-xl border font-bold transition-all active:scale-95 disabled:opacity-60 ${sizeClass} ${
+                    isSupported
+                        ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
+                        : 'bg-white/80 border-black/10 text-bg-navy hover:border-emerald-500/50 hover:bg-emerald-50/70'
+                }`}
+            >
+                <ThumbsUp size={iconSize} className={isSupported ? 'fill-current' : ''} />
+                <span>Support</span>
+                <span className={`px-1.5 py-0.5 rounded-md text-[11px] font-black ${isSupported ? 'bg-white/20 text-white' : 'bg-black/5 text-text-dim'}`}>
+                    {incident.supportCount || 0}
+                </span>
+            </button>
+
+            <button
+                type="button"
+                disabled={disabled}
+                onClick={() => onVote(incident._id, 'dispute')}
+                aria-pressed={isDisputed}
+                className={`inline-flex items-center gap-1.5 rounded-xl border font-bold transition-all active:scale-95 disabled:opacity-60 ${sizeClass} ${
+                    isDisputed
+                        ? 'bg-red-600 border-red-600 text-white shadow-sm'
+                        : 'bg-white/80 border-black/10 text-bg-navy hover:border-red-500/50 hover:bg-red-50/70'
+                }`}
+            >
+                <ThumbsDown size={iconSize} className={isDisputed ? 'fill-current' : ''} />
+                <span>Dispute</span>
+                <span className={`px-1.5 py-0.5 rounded-md text-[11px] font-black ${isDisputed ? 'bg-white/20 text-white' : 'bg-black/5 text-text-dim'}`}>
+                    {incident.disputeCount || 0}
+                </span>
+            </button>
+        </div>
+    );
+};
+
 const Incidents = () => {
+    const { token } = useContext(AuthContext);
     const [state, setState] = useState('');
     const [city, setCity] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
@@ -43,6 +133,8 @@ const Incidents = () => {
     const [loading, setLoading] = useState(false);
     const [isNearby, setIsNearby] = useState(false);
     const [geoError, setGeoError] = useState('');
+    const [voteError, setVoteError] = useState('');
+    const [votingMap, setVotingMap] = useState({});
 
     const fetchIncidents = useCallback(async () => {
         try {
@@ -124,6 +216,46 @@ const Incidents = () => {
         setMapZoom(5);
     };
 
+    const handleVote = async (incidentId, voteType) => {
+        setVoteError('');
+        if (!token) {
+            setVoteError('Please log in to support or dispute an incident report.');
+            return;
+        }
+
+        if (votingMap[incidentId]) return;
+
+        let previousIncident = null;
+        setIncidents((prev) =>
+            prev.map((inc) => {
+                if (inc._id !== incidentId) return inc;
+                previousIncident = inc;
+                return applyOptimisticVote(inc, voteType);
+            })
+        );
+
+        setVotingMap((prev) => ({ ...prev, [incidentId]: true }));
+        try {
+            const res = await axios.post(`/api/incidents/${incidentId}/vote`, { voteType });
+            setIncidents((prev) =>
+                prev.map((inc) => (inc._id === incidentId ? { ...inc, ...res.data } : inc))
+            );
+        } catch (err) {
+            if (previousIncident) {
+                setIncidents((prev) =>
+                    prev.map((inc) => (inc._id === incidentId ? previousIncident : inc))
+                );
+            }
+            setVoteError(err.response?.data?.message || 'Unable to update your vote. Please try again.');
+        } finally {
+            setVotingMap((prev) => {
+                const next = { ...prev };
+                delete next[incidentId];
+                return next;
+            });
+        }
+    };
+
     const filteredIncidents = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
         if (!q) return incidents;
@@ -178,9 +310,9 @@ const Incidents = () => {
                 </div>
             </div>
 
-            {geoError && (
+            {(geoError || voteError) && (
                 <div className="glass p-3.5 text-xs sm:text-sm text-accent-danger bg-accent-danger/10 border border-accent-danger/20 text-center">
-                    {geoError}
+                    {voteError || geoError}
                 </div>
             )}
 
@@ -263,8 +395,8 @@ const Incidents = () => {
                             position={[incident.location.coordinates[1], incident.location.coordinates[0]]}
                             icon={redIcon}
                         >
-                            <Popup className="custom-popup" maxWidth={230}>
-                                <div className="p-0.5 space-y-2 max-w-[210px]">
+                            <Popup className="custom-popup" maxWidth={250}>
+                                <div className="p-0.5 space-y-2 max-w-[230px]">
                                     <div className="flex items-center gap-1.5 border-b border-gray-100 pb-1.5">
                                         <AlertTriangle size={14} className="text-red-500 shrink-0" />
                                         <span className="font-black text-black uppercase tracking-wider text-xs break-words">
@@ -284,6 +416,14 @@ const Incidents = () => {
                                     </div>
                                     <div className="pt-0.5 text-[10px] font-bold text-primary flex items-center gap-1">
                                         <MapPin size={10} className="shrink-0" /> {incident.city}, {incident.state}
+                                    </div>
+                                    <div className="pt-1.5 border-t border-gray-100">
+                                        <VoteButtons
+                                            incident={incident}
+                                            onVote={handleVote}
+                                            disabled={Boolean(votingMap[incident._id])}
+                                            compact
+                                        />
                                     </div>
                                 </div>
                             </Popup>
@@ -313,7 +453,7 @@ const Incidents = () => {
                 </div>
             </div>
 
-            {/* Mobile-Friendly Incident Cards List */}
+            {/* Incident Cards with Support & Dispute Voting */}
             <div className="glass p-4 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
                     <h3 className="text-base sm:text-lg font-bold text-black">
@@ -332,39 +472,51 @@ const Incidents = () => {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
                         {filteredIncidents.slice(0, 20).map((incident) => (
-                            <button
+                            <div
                                 key={incident._id}
-                                type="button"
-                                onClick={() => {
-                                    if (incident.location?.coordinates?.length === 2) {
-                                        setMapCenter([incident.location.coordinates[1], incident.location.coordinates[0]]);
-                                        setMapZoom(15);
-                                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                                    }
-                                }}
-                                className="text-left p-4 rounded-2xl bg-white/65 hover:bg-white border border-black/5 transition-all space-y-2.5 w-full"
+                                className="p-4 rounded-2xl bg-white/65 hover:bg-white border border-black/5 transition-all space-y-3 flex flex-col justify-between"
                             >
-                                <div className="flex items-start justify-between gap-2">
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold">
-                                        <AlertTriangle size={12} /> {incident.type}
-                                    </span>
-                                    <span className="text-[11px] font-medium text-text-dim shrink-0">
-                                        {new Date(incident.date).toLocaleDateString()}
-                                    </span>
-                                </div>
-                                <p className="text-sm text-bg-navy line-clamp-2 break-words">{incident.description}</p>
-                                <div className="flex items-center justify-between text-xs text-text-dim pt-1 border-t border-black/5">
-                                    <span className="flex items-center gap-1 font-semibold text-primary truncate">
-                                        <MapPin size={12} className="shrink-0" />
-                                        {incident.city}, {incident.state}
-                                    </span>
-                                    {incident.time && (
-                                        <span className="flex items-center gap-1 shrink-0">
-                                            <Clock size={12} /> {incident.time}
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (incident.location?.coordinates?.length === 2) {
+                                            setMapCenter([incident.location.coordinates[1], incident.location.coordinates[0]]);
+                                            setMapZoom(15);
+                                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                                        }
+                                    }}
+                                    className="text-left space-y-2.5 w-full cursor-pointer"
+                                >
+                                    <div className="flex items-start justify-between gap-2">
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold">
+                                            <AlertTriangle size={12} /> {incident.type}
                                         </span>
-                                    )}
+                                        <span className="text-[11px] font-medium text-text-dim shrink-0">
+                                            {new Date(incident.date).toLocaleDateString()}
+                                        </span>
+                                    </div>
+                                    <p className="text-sm text-bg-navy line-clamp-2 break-words">{incident.description}</p>
+                                    <div className="flex items-center justify-between text-xs text-text-dim pt-1 border-t border-black/5">
+                                        <span className="flex items-center gap-1 font-semibold text-primary truncate">
+                                            <MapPin size={12} className="shrink-0" />
+                                            {incident.city}, {incident.state}
+                                        </span>
+                                        {incident.time && (
+                                            <span className="flex items-center gap-1 shrink-0">
+                                                <Clock size={12} /> {incident.time}
+                                            </span>
+                                        )}
+                                    </div>
+                                </button>
+
+                                <div className="pt-2 border-t border-black/5">
+                                    <VoteButtons
+                                        incident={incident}
+                                        onVote={handleVote}
+                                        disabled={Boolean(votingMap[incident._id])}
+                                    />
                                 </div>
-                            </button>
+                            </div>
                         ))}
                     </div>
                 )}

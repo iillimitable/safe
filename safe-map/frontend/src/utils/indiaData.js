@@ -5,6 +5,7 @@ export const indiaData = {
     "Karnataka": ["Bangalore", "Mysore", "Hubli", "Mangalore", "Belgaum"],
     "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem"],
     "Uttar Pradesh": ["Lucknow", "Kanpur", "Varanasi", "Agra", "Meerut"],
+    "Uttarakhand": ["Dehradun", "Haridwar", "Rishikesh", "Haldwani", "Nainital", "Roorkee", "Rudrapur", "Kashipur", "Mussoorie", "Almora", "Pithoragarh"],
     "West Bengal": ["Kolkata", "Howrah", "Durgapur", "Asansol", "Siliguri"],
     "Gujarat": ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Bhavnagar"],
     "Rajasthan": ["Jaipur", "Jodhpur", "Kota", "Bikaner", "Ajmer"],
@@ -49,5 +50,16 @@ export const cityCoordinates = {
     "Visakhapatnam": [17.6868, 83.2185],
     "Kochi": [9.9312, 76.2673],
     "Chandigarh": [30.7333, 76.7794],
-    "Patna": [25.5941, 85.1376]
+    "Patna": [25.5941, 85.1376],
+    "Dehradun": [30.3165, 78.0322],
+    "Haridwar": [29.9457, 78.1642],
+    "Rishikesh": [30.0869, 78.2676],
+    "Haldwani": [29.2183, 79.5130],
+    "Nainital": [29.3919, 79.4542],
+    "Roorkee": [29.8543, 77.8880],
+    "Rudrapur": [28.9875, 79.4141],
+    "Kashipur": [29.2104, 78.9619],
+    "Mussoorie": [30.4598, 78.0644],
+    "Almora": [29.5892, 79.6467],
+    "Pithoragarh": [29.5829, 80.2182]
 };
