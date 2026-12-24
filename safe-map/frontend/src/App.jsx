@@ -56,6 +56,7 @@ function App() {
                 <Route path="/welcome" element={<ProtectedRoute><WelcomePage /></ProtectedRoute>} />
                 <Route path="/report" element={<ProtectedRoute><ReportForm /></ProtectedRoute>} />
                 <Route path="/data" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+                <Route path="/safety" element={<Navigate to="/data" replace />} />
                 <Route path="/incidents" element={<ProtectedRoute><Incidents /></ProtectedRoute>} />
                 <Route path="/post-incident" element={<ProtectedRoute><PostIncident /></ProtectedRoute>} />
                 <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
@@ -71,6 +72,7 @@ function App() {
                 </Route>
 
                 <Route path="/" element={<Navigate to="/welcome" />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
           </main>
