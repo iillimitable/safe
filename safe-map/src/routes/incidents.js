@@ -53,18 +53,38 @@ function formatIncident(incident, currentUserId = null) {
 router.post('/', auth, async (req, res) => {
     try {
         const { type, description, date, time, state, city, location } = req.body;
+        const lat = Number(location?.lat);
+        const lon = Number(location?.lon);
+
+        if (
+            !type ||
+            !description ||
+            !String(description).trim() ||
+            !date ||
+            !time ||
+            !state ||
+            !city ||
+            !Number.isFinite(lat) ||
+            !Number.isFinite(lon) ||
+            lat < -90 ||
+            lat > 90 ||
+            lon < -180 ||
+            lon > 180
+        ) {
+            return res.status(400).json({ message: 'Please provide all incident details and a valid map location.' });
+        }
 
         const newIncident = new Incident({
             userId: req.user.id,
-            type,
-            description,
-            date,
-            time,
-            state,
-            city,
+            type: String(type).trim(),
+            description: String(description).trim(),
+            date: String(date).trim(),
+            time: String(time).trim(),
+            state: String(state).trim(),
+            city: String(city).trim(),
             location: {
                 type: 'Point',
-                coordinates: [parseFloat(location.lon), parseFloat(location.lat)],
+                coordinates: [lon, lat],
             },
         });
 

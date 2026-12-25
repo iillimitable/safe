@@ -15,8 +15,8 @@ L.Icon.Default.mergeOptions({
 
 const DEFAULT_CENTER = [20.5937, 78.9629]; // India center
 const DEFAULT_ZOOM = 5;
-const SELECTED_ZOOM = 17; // Ideal zoom to inspect a 100m circle
-const RADIUS_METERS = 100;
+const SELECTED_ZOOM = 16; // Ideal zoom to inspect a 250m radius circle
+const RADIUS_METERS = 250;
 
 function MapViewUpdater({ center, zoom, shouldFly }) {
     const map = useMap();
@@ -40,7 +40,7 @@ function MapClickHandler({ onMapClick }) {
 }
 
 /**
- * Unified interactive location search + Leaflet map + 100-meter radius selector.
+ * Unified interactive location search + Leaflet map + 250-meter radius selector.
  * Shared across Report submission and Safety Levels analysis.
  */
 const LocationPickerMap = ({
@@ -351,13 +351,13 @@ const LocationPickerMap = ({
                             {Number(selectedLocation.lat).toFixed(5)}, {Number(selectedLocation.lon).toFixed(5)}
                         </span>
                         <span className="text-[11px] font-bold bg-primary/10 text-primary px-2.5 py-1 rounded-md">
-                            100m Radius
+                            250m Radius
                         </span>
                     </div>
                 </div>
             ) : (
                 <div className="p-3 rounded-xl bg-primary/5 border border-primary/15 text-xs text-text-dim text-center">
-                    Click anywhere on the map or pick a search suggestion to place a <strong>100-meter</strong> pin.
+                    Click anywhere on the map or pick a search suggestion to place a <strong>250-meter</strong> pin.
                 </div>
             )}
         </div>

@@ -40,6 +40,14 @@ const otpVerifyLimiter = rateLimit({
     message: { message: 'Too many verification attempts. Please try again after 15 minutes.' },
 });
 
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: 'Too many login attempts from this IP. Please try again after 15 minutes.' },
+});
+
 /**
  * Assign a newly generated hashed OTP + 5-minute expiry onto a user document.
  */
@@ -384,9 +392,13 @@ router.post('/resend-otp', otpGenerateLimiter, async (req, res) => {
 
 // @route   POST /api/auth/login
 // @desc    Login verified user and return JWT token
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
     const normalizedEmail = normalizeEmail(req.body.email);
     const { password } = req.body;
+
+    if (!EMAIL_REGEX.test(normalizedEmail) || typeof password !== 'string' || !password) {
+        return res.status(400).json({ message: 'Invalid Credentials' });
+    }
 
     try {
         const user = await User.findOne({ email: normalizedEmail });

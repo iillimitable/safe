@@ -75,7 +75,7 @@ const Dashboard = () => {
                 params: {
                     lat: loc.lat,
                     lon: loc.lon,
-                    radius: 100,
+                    radius: 250,
                 },
             });
 
@@ -85,7 +85,7 @@ const Dashboard = () => {
                 setData(null);
                 setEmptyMessage(
                     res.data?.message ||
-                    'No community safety reviews are available within this 100-meter radius yet.'
+                    'No community safety reviews are available within this 250-meter radius yet.'
                 );
             } else {
                 setData(res.data);
@@ -149,7 +149,7 @@ const Dashboard = () => {
             <div className="glass p-5 sm:p-6 md:p-8 text-center space-y-2">
                 <h1 className="text-2xl sm:text-3xl font-black text-black">Area Safety Analysis</h1>
                 <p className="text-xs sm:text-sm md:text-base text-text-dim max-w-2xl mx-auto">
-                    Search any place or tap on the map to analyze community safety reviews within a 100-meter radius.
+                    Search any place or tap on the map to analyze community safety reviews within a 250-meter radius.
                 </p>
             </div>
 
@@ -158,7 +158,7 @@ const Dashboard = () => {
                 selectedLocation={selectedLocation}
                 onLocationChange={handleLocationChange}
                 title="Search or Pin Location"
-                subtitle="Every tap updates the 100-meter search zone and recalculates safety metrics."
+                subtitle="Every tap updates the 250-meter search zone and recalculates safety metrics."
                 mapHeightClass="h-[260px] sm:h-[340px] md:h-[400px]"
             />
 
@@ -167,7 +167,7 @@ const Dashboard = () => {
                 <div className="glass p-8 sm:p-10 flex flex-col items-center justify-center gap-3 text-center">
                     <Loader2 size={28} className="text-primary animate-spin" />
                     <p className="text-sm font-semibold text-bg-navy">
-                        Aggregating safety reviews within 100 meters...
+                        Aggregating safety reviews within 250 meters...
                     </p>
                 </div>
             )}
@@ -187,7 +187,7 @@ const Dashboard = () => {
                     </div>
                     <h3 className="text-base sm:text-lg font-bold text-bg-navy">{emptyMessage}</h3>
                     <p className="text-xs text-text-dim max-w-md mx-auto">
-                        Try selecting another point on the map or be the first to submit a safety review for this 100-meter zone in the Report section.
+                        Try selecting another point on the map or be the first to submit a safety review for this 250-meter zone in the Report section.
                     </p>
                 </div>
             )}
@@ -208,7 +208,7 @@ const Dashboard = () => {
                                 <p className="text-xs font-semibold text-bg-navy">
                                     Total Reviews: {data.totalReviews}
                                 </p>
-                                <p className="text-[11px] text-text-dim">Within 100m radius</p>
+                                <p className="text-[11px] text-text-dim">Within 250m radius</p>
                             </div>
                             <h3 className="hidden sm:block text-sm font-semibold text-text-dim uppercase tracking-wider">
                                 Overall Safety Score
@@ -228,7 +228,7 @@ const Dashboard = () => {
                                 <p className="text-xs font-semibold text-bg-navy">
                                     Total Reviews: {data.totalReviews}
                                 </p>
-                                <p className="text-[11px] text-text-dim">Within 100-meter radius</p>
+                                <p className="text-[11px] text-text-dim">Within 250-meter radius</p>
                             </div>
                         </div>
 

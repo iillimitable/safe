@@ -186,7 +186,7 @@ const aggregateSafetyReports = (reports = []) => {
             genderPercentages: { Male: '0.0', Female: '0.0', Other: '0.0' },
             questionResults: [],
             descriptions: [],
-            message: 'No community safety reviews are available within this 100-meter radius yet.',
+            message: 'No community safety reviews are available within this 250-meter radius yet.',
         };
     }
 

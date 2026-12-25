@@ -98,7 +98,7 @@ router.get('/users/:id/activity', async (req, res) => {
 // @desc    Toggle ban status
 router.patch('/users/:id/ban', async (req, res) => {
     try {
-        const user = await User.findById(req.params.id);
+        const user = await User.findById(req.params.id).select('-passwordHash');
         if (!user) return res.status(404).json({ message: 'User not found' });
         
         if (user.role === 'admin') {

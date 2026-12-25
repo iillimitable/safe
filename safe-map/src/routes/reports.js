@@ -4,12 +4,14 @@ const auth = require('../middleware/auth');
 const Report = require('../models/Report');
 const { calculateSafetyScore, aggregateSafetyReports } = require('../utils/scoring');
 
-const DEFAULT_RADIUS_METERS = 100;
+const DEFAULT_RADIUS_METERS = 250;
 
 // Helper to normalize area name for consistent searching (lowercase, alphanumeric only)
 const normalizeAreaName = (name) => {
-    return name ? name.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+    return typeof name === 'string' ? name.toLowerCase().replace(/[^a-z0-9]/g, '') : '';
 };
+
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const parseCoordinates = (rawLat, rawLon) => {
     const lat = Number(rawLat);
@@ -93,7 +95,7 @@ router.post('/', auth, async (req, res) => {
     }
 });
 
-// Get and aggregate reports within a 100-meter radius of selected coordinates
+// Get and aggregate reports within a 250-meter radius of selected coordinates
 router.get('/nearby', async (req, res) => {
     try {
         const coords = parseCoordinates(req.query.lat, req.query.lon ?? req.query.lng);
@@ -143,18 +145,18 @@ router.get('/search', async (req, res) => {
         const { areaName, pincode } = req.query;
         const query = {};
 
-        if (areaName) {
+        if (typeof areaName === 'string' && areaName.trim()) {
             const cleanSearch = normalizeAreaName(areaName);
 
             if (cleanSearch.length > 0) {
                 query.normalizedAreaName = { $regex: cleanSearch, $options: 'i' };
             } else {
-                query.areaName = { $regex: areaName, $options: 'i' };
+                query.areaName = { $regex: escapeRegex(areaName.trim()), $options: 'i' };
             }
         }
 
-        if (pincode) {
-            query.pincode = pincode;
+        if (typeof pincode === 'string' && pincode.trim()) {
+            query.pincode = pincode.trim();
         }
 
         if (!areaName && !pincode) {

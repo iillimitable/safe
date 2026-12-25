@@ -6,6 +6,10 @@ import {
     Shield,
     TrendingUp,
     Users,
+    AlertTriangle,
+    BarChart3,
+    ThumbsUp,
+    ShieldCheck,
     GraduationCap,
     MapPin,
     Mail,
@@ -16,6 +20,7 @@ import {
     ArrowUpRight,
     Expand,
     X,
+    PlayCircle,
 } from 'lucide-react';
 
 const DEVELOPER_LINKS = [
@@ -51,6 +56,7 @@ const DEVELOPER_LINKS = [
 
 const AboutUs = () => {
     const [photoUnavailable, setPhotoUnavailable] = useState(false);
+    const [videoUnavailable, setVideoUnavailable] = useState(false);
     const [lightboxMounted, setLightboxMounted] = useState(false);
     const [lightboxVisible, setLightboxVisible] = useState(false);
 
@@ -101,7 +107,7 @@ const AboutUs = () => {
                 </div>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-black leading-tight">About Safe Map</h1>
                 <p className="text-base sm:text-lg md:text-xl text-text-dim max-w-2xl mx-auto leading-relaxed">
-                    Safe Map is a data-driven community initiative dedicated to improving public safety through collective reporting and analysis.
+                    Safe Map is a community-driven area safety rating and real-time incident reporting platform that helps citizens evaluate neighborhood safety before they travel, rent, or commute.
                 </p>
             </div>
 
@@ -109,10 +115,10 @@ const AboutUs = () => {
                 <div className="glass p-5 sm:p-8 space-y-4">
                     <div className="flex items-center gap-3 text-black mb-1">
                         <Target className="text-primary shrink-0" />
-                        <h2 className="text-xl sm:text-2xl font-bold">Our Mission</h2>
+                        <h2 className="text-xl sm:text-2xl font-bold">What Safe Map Does</h2>
                     </div>
                     <p className="text-sm sm:text-base text-text-dim leading-relaxed">
-                        To empower citizens with tools to report safety conditions and visualize risk levels, promoting a safer environment for everyone through transparency and data.
+                        Safe Map combines hyper-local safety reviews with live incident mapping. Anyone can pin an exact spot on the map to review street lighting, crowd density, CCTV coverage, police visibility, and women&apos;s safety—or inspect aggregated scores within a <strong>250-meter radius</strong>.
                     </p>
                 </div>
 
@@ -126,23 +132,124 @@ const AboutUs = () => {
                             <div className="mt-0.5 p-1.5 rounded-full bg-primary/20 text-primary shrink-0">
                                 <Users size={16} />
                             </div>
-                            <span className="text-text-dim text-sm leading-relaxed">Users submit reports based on infrastructure, law &amp; order, and personal experiences.</span>
+                            <span className="text-text-dim text-sm leading-relaxed">
+                                <strong>Pin &amp; Review (250m Zone):</strong> Search any area or tap the Leaflet map to submit a structured 15-question safety audit.
+                            </span>
                         </li>
                         <li className="flex gap-3.5 items-start">
                             <div className="mt-0.5 p-1.5 rounded-full bg-primary/20 text-primary shrink-0">
                                 <Shield size={16} />
                             </div>
-                            <span className="text-text-dim text-sm leading-relaxed">Our scientific algorithm calculates a safety score (0-100) for the area based on multi-factor input.</span>
+                            <span className="text-text-dim text-sm leading-relaxed">
+                                <strong>Weighted Safety Score (0–100):</strong> Our scoring engine evaluates infrastructure, law &amp; order, daytime vs. nighttime safety, and harassment risks.
+                            </span>
                         </li>
                         <li className="flex gap-3.5 items-start">
                             <div className="mt-0.5 p-1.5 rounded-full bg-primary/20 text-primary shrink-0">
                                 <TrendingUp size={16} />
                             </div>
-                            <span className="text-text-dim text-sm leading-relaxed">Dynamic charts visualize the data, helping users identify safe and risky zones in real-time.</span>
+                            <span className="text-text-dim text-sm leading-relaxed">
+                                <strong>Live Analytics &amp; Incident Feed:</strong> Explore 250-meter radius charts, filter real-time incident pins, and vote Support or Dispute on reports.
+                            </span>
                         </li>
                     </ul>
                 </div>
             </div>
+
+            {/* Core Platform Capabilities */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <div className="glass p-5 sm:p-6 space-y-2.5">
+                    <div className="flex items-center gap-2.5 text-bg-navy font-bold text-base sm:text-lg">
+                        <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0">
+                            <MapPin size={18} />
+                        </div>
+                        <span>250-Meter Location Aggregation</span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-text-dim leading-relaxed">
+                        Safety Levels aggregates only verified community reviews located within 250 meters of your chosen pin—preventing distant neighborhoods from skewing local scores.
+                    </p>
+                </div>
+
+                <div className="glass p-5 sm:p-6 space-y-2.5">
+                    <div className="flex items-center gap-2.5 text-bg-navy font-bold text-base sm:text-lg">
+                        <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 shrink-0">
+                            <BarChart3 size={18} />
+                        </div>
+                        <span>Visual Safety Insights</span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-text-dim leading-relaxed">
+                        View interactive Radar charts (lighting, CCTV, police, women&apos;s safety), Day vs. Night safety bar charts, common issue breakdowns, and first-hand resident comments.
+                    </p>
+                </div>
+
+                <div className="glass p-5 sm:p-6 space-y-2.5">
+                    <div className="flex items-center gap-2.5 text-bg-navy font-bold text-base sm:text-lg">
+                        <div className="p-2 rounded-xl bg-red-500/10 text-red-600 shrink-0">
+                            <AlertTriangle size={18} />
+                        </div>
+                        <span>Real-Time Incident Mapping</span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-text-dim leading-relaxed">
+                        Post and browse live incident pins by state, city, keyword, or GPS proximity (10 km), complete with community <ThumbsUp className="inline mx-0.5 text-emerald-600" size={13} /> Support &amp; Dispute credibility voting.
+                    </p>
+                </div>
+
+                <div className="glass p-5 sm:p-6 space-y-2.5">
+                    <div className="flex items-center gap-2.5 text-bg-navy font-bold text-base sm:text-lg">
+                        <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 shrink-0">
+                            <ShieldCheck size={18} />
+                        </div>
+                        <span>Verified &amp; Moderated Community</span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-text-dim leading-relaxed">
+                        Accounts are protected by email OTP verification and JWT security, while an Admin moderation panel monitors spam patterns to keep community data trustworthy.
+                    </p>
+                </div>
+            </div>
+
+            {/* Safe Map Intro Video Section */}
+            <section
+                aria-labelledby="intro-video-heading"
+                className="glass p-5 sm:p-8 space-y-4 sm:space-y-5 border border-white/60 shadow-xl"
+            >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="space-y-1">
+                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-extrabold uppercase tracking-wider">
+                            <PlayCircle size={14} className="shrink-0" />
+                            Project Walkthrough
+                        </span>
+                        <h2 id="intro-video-heading" className="text-xl sm:text-2xl font-black text-bg-navy pt-1">
+                            See Safe Map in Action
+                        </h2>
+                    </div>
+                    <p className="text-xs sm:text-sm text-text-dim max-w-md">
+                        A quick visual tour of location pinning, 250-meter safety scores, and live incident reporting.
+                    </p>
+                </div>
+
+                {!videoUnavailable ? (
+                    <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-bg-navy border border-black/10 shadow-lg">
+                        <video
+                            src="/intro-video.mp4"
+                            controls
+                            playsInline
+                            preload="metadata"
+                            onError={() => setVideoUnavailable(true)}
+                            className="w-full h-full object-contain bg-black"
+                        >
+                            Your browser does not support HTML5 video playback.
+                        </video>
+                    </div>
+                ) : (
+                    <div className="aspect-video rounded-2xl bg-white/50 border-2 border-dashed border-black/10 flex flex-col items-center justify-center p-6 text-center space-y-2">
+                        <PlayCircle size={40} className="text-primary/70" />
+                        <p className="text-sm font-bold text-bg-navy">Intro video coming soon</p>
+                        <p className="text-xs text-text-dim max-w-sm">
+                            Place your MP4 file at <code className="px-1.5 py-0.5 rounded bg-black/5">frontend/public/intro-video.mp4</code> to display it here.
+                        </p>
+                    </div>
+                )}
+            </section>
 
             {/* Meet the Developer Section */}
             <section

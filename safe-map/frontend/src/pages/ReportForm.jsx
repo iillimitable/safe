@@ -184,7 +184,7 @@ const ReportForm = () => {
                             <MapPin className="text-primary" /> Location Information
                         </h2>
                         <p className="text-xs text-text-dim mb-6">
-                            Search for a place or click on the map on the left to lock your 100-meter review location.
+                            Search for a place or click on the map on the left to lock your 250-meter review location.
                         </p>
 
                         <div className="space-y-5">
@@ -195,7 +195,7 @@ const ReportForm = () => {
                                 <CheckCircle2 size={16} className="shrink-0" />
                                 {hasValidLocation ? (
                                     <span>
-                                        Location pinned at {Number(formData.location.lat).toFixed(5)}, {Number(formData.location.lon).toFixed(5)} (100m radius)
+                                        Location pinned at {Number(formData.location.lat).toFixed(5)}, {Number(formData.location.lon).toFixed(5)} (250m radius)
                                     </span>
                                 ) : (
                                     <span>Select a location via search or map click to continue.</span>
@@ -421,7 +421,7 @@ const ReportForm = () => {
             <div>
                 <h1 className="text-2xl sm:text-3xl font-black text-black tracking-tight">Submit Area Safety Report</h1>
                 <p className="text-text-dim text-xs sm:text-sm mt-1">
-                    Pin the exact 100-meter area on the map and complete the 15-question safety review.
+                    Pin the exact 250-meter area on the map and complete the 15-question safety review.
                 </p>
             </div>
 
