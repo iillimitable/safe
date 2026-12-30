@@ -58,15 +58,15 @@ const Navbar = () => {
         <>
             <nav className="sticky top-2 md:top-4 z-50 mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8">
                 <div
-                    className={`glass px-3.5 sm:px-6 py-2.5 md:py-3 flex justify-between items-center bg-white/70 backdrop-blur-xl border-black/5 shadow-lg transition-all duration-300 ${
+                    className={`glass px-3 sm:px-6 py-2 md:py-3 flex justify-between items-center gap-2 bg-white/70 backdrop-blur-xl border-black/5 shadow-lg transition-all duration-300 ${
                         isMenuOpen ? 'rounded-b-none' : ''
                     }`}
                 >
-                    <Link to="/" className="flex items-center gap-2 group min-h-[40px]" onClick={closeMenu}>
+                    <Link to="/" className="flex items-center gap-1.5 sm:gap-2 group min-h-[40px] shrink-0" onClick={closeMenu}>
                         <div className="w-8 h-8 md:w-10 md:h-10 aspect-square rounded-xl bg-gradient-to-tr from-primary to-primary-burgundy flex items-center justify-center shadow-lg shadow-primary/20 transition-transform group-hover:scale-105">
                             <Shield className="text-white" size={18} />
                         </div>
-                        <span className="text-lg md:text-xl font-black text-bg-navy tracking-tighter">
+                        <span className="text-base sm:text-lg md:text-xl font-black text-bg-navy tracking-tighter">
                             SAFE<span className="text-primary">MAP</span>
                         </span>
                     </Link>
@@ -90,72 +90,88 @@ const Navbar = () => {
                         )}
                     </div>
 
-                    <div className="flex items-center gap-2 md:gap-3">
-                        {/* Desktop Auth Button */}
-                        <div className="hidden md:block">
-                            {token ? (
-                                <button
-                                    onClick={handleLogout}
-                                    className="p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-text-dim hover:text-primary hover:bg-primary/10 transition-all group"
-                                    title="Logout"
-                                    aria-label="Logout"
-                                >
-                                    <LogOut size={20} className="group-hover:translate-x-0.5 transition-transform" />
-                                </button>
-                            ) : (
-                                <Link to="/login" className="btn-primary py-2 px-6 text-sm rounded-xl font-bold">
-                                    <span>Login</span>
-                                </Link>
-                            )}
-                        </div>
-
-                        {/* Mobile Secondary Drawer Toggle */}
-                        <button
-                            onClick={toggleMenu}
-                            className="min-h-[44px] min-w-[44px] flex items-center justify-center md:hidden rounded-xl text-text-dim hover:text-primary hover:bg-primary/10 transition-all"
-                            aria-label="Toggle Menu"
-                            aria-expanded={isMenuOpen}
+                    {/* Mobile Top Links (About & Feedback directly visible, never hidden in menu) */}
+                    <div className="flex md:hidden items-center gap-1 shrink-0">
+                        <Link
+                            to="/about"
+                            onClick={closeMenu}
+                            className={`px-2.5 sm:px-3 min-h-[40px] inline-flex items-center rounded-xl text-xs sm:text-sm font-bold transition-colors ${
+                                isActive('/about')
+                                    ? 'text-primary bg-primary/10'
+                                    : 'text-text-dim hover:text-bg-navy hover:bg-black/5'
+                            }`}
                         >
-                            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
-                        </button>
-                    </div>
-                </div>
-
-                {/* Mobile Secondary Drawer (About, Feedback, Admin, Logout) */}
-                {isMenuOpen && (
-                    <div className="md:hidden glass mt-0.5 px-3 py-3 flex flex-col gap-1.5 bg-white/90 backdrop-blur-2xl border-black/5 shadow-2xl animate-in slide-in-from-top-2 duration-200 rounded-t-none">
-                        <MobileNavLink to="/about" active={isActive('/about')} onClick={closeMenu}>
-                            About Safe Map
-                        </MobileNavLink>
-                        <MobileNavLink to="/feedback" active={isActive('/feedback')} onClick={closeMenu}>
+                            About
+                        </Link>
+                        <Link
+                            to="/feedback"
+                            onClick={closeMenu}
+                            className={`px-2.5 sm:px-3 min-h-[40px] inline-flex items-center rounded-xl text-xs sm:text-sm font-bold transition-colors ${
+                                isActive('/feedback')
+                                    ? 'text-primary bg-primary/10'
+                                    : 'text-text-dim hover:text-bg-navy hover:bg-black/5'
+                            }`}
+                        >
                             Feedback
-                        </MobileNavLink>
-                        {token && user && user.role === 'admin' && (
-                            <MobileNavLink
-                                to="/admin"
-                                active={location.pathname.startsWith('/admin')}
-                                onClick={closeMenu}
+                        </Link>
+
+                        {token && user && user.role === 'admin' ? (
+                            <button
+                                onClick={toggleMenu}
+                                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-text-dim hover:text-primary hover:bg-primary/10 transition-all"
+                                aria-label="Toggle Admin Menu"
+                                aria-expanded={isMenuOpen}
                             >
-                                Admin Panel
-                            </MobileNavLink>
-                        )}
+                                {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+                            </button>
+                        ) : token ? (
+                            <button
+                                onClick={handleLogout}
+                                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-text-dim hover:text-red-600 hover:bg-red-50 transition-all"
+                                title="Logout"
+                                aria-label="Logout"
+                            >
+                                <LogOut size={18} />
+                            </button>
+                        ) : null}
+                    </div>
+
+                    {/* Desktop Auth Button */}
+                    <div className="hidden md:flex items-center gap-3">
                         {token ? (
                             <button
                                 onClick={handleLogout}
-                                className="flex items-center gap-3 px-4 min-h-[44px] rounded-xl text-sm font-bold text-red-600 hover:bg-red-50 transition-all mt-1 border border-red-100"
+                                className="p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-text-dim hover:text-primary hover:bg-primary/10 transition-all group"
+                                title="Logout"
+                                aria-label="Logout"
                             >
-                                <LogOut size={18} />
-                                Logout
+                                <LogOut size={20} className="group-hover:translate-x-0.5 transition-transform" />
                             </button>
                         ) : (
-                            <Link
-                                to="/login"
-                                onClick={closeMenu}
-                                className="btn-primary w-full text-center text-sm rounded-xl font-bold mt-1"
-                            >
+                            <Link to="/login" className="btn-primary py-2 px-6 text-sm rounded-xl font-bold">
                                 <span>Login</span>
                             </Link>
                         )}
+                    </div>
+                </div>
+
+                {/* Mobile Admin/Logout Drawer */}
+                {isMenuOpen && token && user && user.role === 'admin' && (
+                    <div className="md:hidden glass mt-0.5 px-3 py-3 flex flex-col gap-1.5 bg-white/95 backdrop-blur-2xl border-black/5 shadow-2xl animate-in slide-in-from-top-2 duration-200 rounded-t-none">
+                        <MobileNavLink
+                            to="/admin"
+                            active={location.pathname.startsWith('/admin')}
+                            onClick={closeMenu}
+                        >
+                            Admin Panel
+                        </MobileNavLink>
+                        <button
+                            onClick={handleLogout}
+                            className="flex items-center gap-3 px-4 min-h-[44px] rounded-xl text-sm font-bold text-red-600 hover:bg-red-50 transition-all mt-1 border border-red-100"
+                        >
+                            <LogOut size={18} />
+                            Logout
+                        </button>
                     </div>
                 )}
             </nav>
